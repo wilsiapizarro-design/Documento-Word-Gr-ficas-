@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Gráficos Tesis — UCN 2021–2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;color:#222;font-size:13px}
+.topbar{background:#1a3a6e;padding:14px 24px;color:#fff}
+.topbar h1{font-size:16px;font-weight:600}
+.topbar p{font-size:11px;opacity:.8;margin-top:3px}
+.seccion-header{background:#fff;border-left:5px solid #1a3a6e;padding:12px 20px;margin:20px 20px 0;border-radius:0 8px 8px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.seccion-header h2{font-size:13px;font-weight:700;color:#1a3a6e;text-transform:uppercase;letter-spacing:.5px}
+.seccion-header p{font-size:11px;color:#888;margin-top:3px}
+.year-selector{display:flex;align-items:center;gap:8px}
+.year-selector label{font-size:11px;font-weight:600;color:#555}
+.year-selector select{border:1.5px solid #1a3a6e;border-radius:6px;padding:5px 10px;font-size:11px;color:#1a3a6e;background:#fff;cursor:pointer;outline:none;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:16px;padding:16px 20px}
+.grid-full{display:grid;grid-template-columns:1fr;gap:16px;padding:16px 20px}
+.card{background:#fff;border-radius:10px;border:0.5px solid #dde3ec;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.card-title{font-size:11px;font-weight:700;color:#1a3a6e;text-transform:uppercase;letter-spacing:.4px}
+.card-ref{font-size:9px;color:#aaa;font-style:italic;margin-top:2px;line-height:1.4}
+.btn-dl{background:#1a3a6e;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:10px;cursor:pointer;display:flex;align-items:center;gap:4px;flex-shrink:0;white-space:nowrap}
+.btn-dl:hover{background:#2a7ab8}
+.chart-wrap{position:relative;margin-top:8px}
+.año-badge{font-size:9px;background:#e6f0fb;color:#1a3a6e;padding:2px 7px;border-radius:10px;font-weight:600}
+.año-badge.fijo{background:#EAF3DE;color:#3B6D11}
+.tab-switch{display:flex;gap:6px;padding:0 20px;margin-top:10px}
+.tab-btn{background:#f0f2f5;border:1.5px solid #dde3ec;color:#555;border-radius:20px;padding:6px 16px;font-size:11px;font-weight:700;cursor:pointer}
+.tab-btn.active{background:#1a3a6e;color:#fff;border-color:#1a3a6e}
+footer{text-align:center;font-size:10px;color:#aaa;padding:16px;margin-top:8px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Gráficos para Tesis Doctoral — UCN</h1>
+  <p>Haz clic en "Descargar PNG" para guardar cada gráfico</p>
+</div>
+
+<div class="tab-switch">
+  <div class="tab-btn active" onclick="setMode('historico', this)">Vista histórica 2021–2026 (todos los años)</div>
+  <div class="tab-btn" onclick="setMode('comparar', this)">Comparar 2 años específicos</div>
+</div>
+
+<!-- ════════════ MODO HISTÓRICO (todos los años) ════════════ -->
+<div id="modo-historico">
+
+<div class="seccion-header">
+  <div><h2>Parte I — UCN en general</h2><p>Evolución 2021–2026</p></div>
+</div>
+<div class="grid-full">
+
+  <div class="card">
+    <div class="card-top">
+      <div><div class="card-title">Gráfico 1 — Total seleccionados por año</div><div class="card-ref">Evolución de la matrícula</div></div>
+      <button class="btn-dl" onclick="downloadChart('h1','H1_Total_Seleccionados')">⬇ Descargar PNG</button>
+    </div>
+    <div class="año-badge fijo">2021 — 2026</div>
+    <div class="chart-wrap" style="height:280px"><canvas id="h1"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <div><div class="card-title">Gráfico 2 — IRP vs IEP por año</div><div class="card-ref">Composición de la matrícula</div></div>
+      <button class="btn-dl" onclick="downloadChart('h2','H2_IRP_vs_IEP')">⬇ Descargar PNG</button>
+    </div>
+    <div class="año-badge fijo">2021 — 2026</div>
+    <div class="chart-wrap" style="height:280px"><canvas id="h2"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <div><div class="card-title">Gráfico 3 — Puntajes PAES promedio</div><div class="card-ref">Evolución del perfil académico</div></div>
+      <button class="btn-dl" onclick="downloadChart('h3','H3_Puntajes_Evolucion')">⬇ Descargar PNG</button>
+    </div>
+    <div class="año-badge fijo">2021 — 2026</div>
+    <div class="chart-wrap" style="height:280px"><canvas id="h3"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <div><div class="card-title">Gráfico 4 — % Primera generación universitaria</div><div class="card-ref">Indicador estructural en el tiempo</div></div>
+      <button class="btn-dl" onclick="downloadChart('h4','H4_Primera_Gen_Evolucion')">⬇ Descargar PNG</button>
+    </div>
+    <div class="año-badge fijo">2021 — 2026</div>
+    <div class="chart-wrap" style="height:260px"><canvas id="h4"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <div><div class="card-title">Gráfico 5 — Diagnóstico nivelación MAT y LEN (% reprobación)</div><div class="card-ref">Brechas académicas en el tiempo</div></div>
+      <button class="btn-dl" onclick="downloadChart('h5','H5_Nivelacion_Evolucion')">⬇ Descargar PNG</button>
+    </div>
+    <div class="año-badge fijo">2021 — 2026</div>
+    <div class="chart-wrap" style="height:280px"><canvas id="h5"></canvas></div>
+  </div>
+
+</div>
+
+<div class="seccion-header" style="border-left-color:#3b6d11">
+  <div><h2>Parte II — Programa PACE</h2><p>Evolución histórica completa</p></div>
+</div>
+<div class="grid-full">
+
+  <div class="card">
+    <div class="card-top">
+      <div><div class="card-title">Gráfico 6 — Cómo ingresaron los estudiantes PACE</div><div class="card-ref">Hallazgo principal · usó cupo vs entró por IRP</div></div>
+      <button class="btn-dl" onclick="downloadChart('h6','H6_PACE_Ingreso')">⬇ Descargar PNG</button>
+    </div>
+    <div class="año-badge fijo">2021 — 2026</div>
+    <div class="chart-wrap" style="height:300px"><canvas id="h6"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <div><div class="card-title">Gráfico 7 — % de estudiantes PACE que entra por IRP</div><div class="card-ref">Tendencia del hallazgo principal</div></div>
+      <button class="btn-dl" onclick="downloadChart('h7','H7_PACE_Pct_IRP')">⬇ Descargar PNG</button>
+    </div>
+    <div class="año-badge fijo">2021 — 2026</div>
+    <div class="chart-wrap" style="height:260px"><canvas id="h7"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <div><div class="card-title">Gráfico 8 — Total con elegibilidad PACE por año</div><div class="card-ref">Crecimiento del programa</div></div>
+      <button class="btn-dl" onclick="downloadChart('h8','H8_PACE_Total')">⬇ Descargar PNG</button>
+    </div>
+    <div class="año-badge fijo">2021 — 2026</div>
+    <div class="chart-wrap" style="height:260px"><canvas id="h8"></canvas></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ════════════ MODO COMPARAR (2 años) ════════════ -->
+<div id="modo-comparar" style="display:none">
+
+<div class="seccion-header">
+  <div><h2>Parte I — UCN en general</h2><p>Comparación entre dos años</p></div>
+  <div class="year-selector">
+    <label>Año:</label>
+    <select id="sel-year" onchange="renderComparar()">
+      <option value="2026">2026</option><option value="2025" selected>2025</option>
+      <option value="2024">2024</option><option value="2023">2023</option>
+      <option value="2022">2022</option><option value="2021">2021</option>
+    </select>
+    <label style="margin-left:6px">vs</label>
+    <select id="sel-year-comp" onchange="renderComparar()">
+      <option value="2026">2026</option><option value="2025">2025</option>
+      <option value="2024" selected>2024</option><option value="2023">2023</option>
+      <option value="2022">2022</option><option value="2021">2021</option>
+    </select>
+  </div>
+</div>
+<div class="grid">
+
+  <div class="card">
+    <div class="card-top"><div><div class="card-title">Gráfico C1 — N° seleccionados por tipo de ingreso</div></div>
+      <button class="btn-dl" onclick="downloadChart('c1','C1_Tipo_Ingreso')">⬇ Descargar PNG</button></div>
+    <div class="chart-wrap" style="height:300px"><canvas id="c1"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top"><div><div class="card-title">Gráfico C2 — Puntajes PAES promedio</div></div>
+      <button class="btn-dl" onclick="downloadChart('c2','C2_Puntajes_PAES')">⬇ Descargar PNG</button></div>
+    <div class="chart-wrap" style="height:260px"><canvas id="c2"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top"><div><div class="card-title">Gráfico C3 — % Primera generación universitaria</div></div>
+      <button class="btn-dl" onclick="downloadChart('c3','C3_Primera_Generacion')">⬇ Descargar PNG</button></div>
+    <div class="chart-wrap" style="height:180px"><canvas id="c3"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top"><div><div class="card-title">Gráfico C4 — Distribución ingreso bruto familiar</div></div>
+      <button class="btn-dl" onclick="downloadChart('c4','C4_Ingreso_Familiar')">⬇ Descargar PNG</button></div>
+    <div class="chart-wrap" style="height:220px"><canvas id="c4"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top"><div><div class="card-title">Gráfico C5 — Fuente de financiamiento</div></div>
+      <button class="btn-dl" onclick="downloadChart('c5','C5_Financiamiento')">⬇ Descargar PNG</button></div>
+    <div class="chart-wrap" style="height:220px"><canvas id="c5"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top"><div><div class="card-title">Gráfico C6 — Diagnóstico nivelación MAT y LEN</div></div>
+      <button class="btn-dl" onclick="downloadChart('c6','C6_Nivelacion')">⬇ Descargar PNG</button></div>
+    <div class="chart-wrap" style="height:220px"><canvas id="c6"></canvas></div>
+  </div>
+
+</div>
+
+<div class="seccion-header" style="border-left-color:#3b6d11">
+  <div><h2>Parte II — Programa PACE</h2><p>Comparación de grupos (año principal)</p></div>
+</div>
+<div class="grid">
+
+  <div class="card">
+    <div class="card-top"><div><div class="card-title">Gráfico C8 — Puntajes PAES: IRP vs PACE (3 grupos)</div></div>
+      <button class="btn-dl" onclick="downloadChart('c8','C8_Puntajes_3Grupos')">⬇ Descargar PNG</button></div>
+    <div class="chart-wrap" style="height:260px"><canvas id="c8"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top"><div><div class="card-title">Gráfico C9 — % Primera generación por grupo</div></div>
+      <button class="btn-dl" onclick="downloadChart('c9','C9_Primera_Gen_Grupos')">⬇ Descargar PNG</button></div>
+    <div class="chart-wrap" style="height:200px"><canvas id="c9"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top"><div><div class="card-title">Gráfico C10 — Ingreso familiar: PACE vs IRP</div></div>
+      <button class="btn-dl" onclick="downloadChart('c10','C10_Ingreso_Grupos')">⬇ Descargar PNG</button></div>
+    <div class="chart-wrap" style="height:240px"><canvas id="c10"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top"><div><div class="card-title">Gráfico C11 — Financiamiento: PACE con cupo vs IRP</div></div>
+      <button class="btn-dl" onclick="downloadChart('c11','C11_Financiamiento_Grupos')">⬇ Descargar PNG</button></div>
+    <div class="chart-wrap" style="height:240px"><canvas id="c11"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top"><div><div class="card-title">Gráfico C12 — Nivelación MAT y LEN: PACE vs IRP</div></div>
+      <button class="btn-dl" onclick="downloadChart('c12','C12_Nivelacion_Grupos')">⬇ Descargar PNG</button></div>
+    <div class="chart-wrap" style="height:220px"><canvas id="c12"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-top"><div><div class="card-title">Gráfico C13 — Calidad de internet: PACE vs IRP</div></div>
+      <button class="btn-dl" onclick="downloadChart('c13','C13_Internet_Grupos')">⬇ Descargar PNG</button></div>
+    <div class="chart-wrap" style="height:200px"><canvas id="c13"></canvas></div>
+  </div>
+
+</div>
+</div>
+
+<footer>Universidad Católica del Norte · Datos reales 2021–2026 · Generado para tesis doctoral</footer>
+
+<script>
+const D = {"2021": {"total": 1561, "pgen": 61.9, "nem": 664.1, "mat": 573.8, "len": 560.8, "cie": 547.9, "tipo_counts": {"IRP-Lista de seleccion": 1341, "IRP-Lista de espera": 66, "IRP-Repostulacion": 39, "IEP-Ingreso Especial Teologico": 38, "IEP-Ingreso Cupo PACE": 32, "IEP-Ingreso Cupo Especial BEA": 10, "IEP-Ingreso Traslado de Univ": 10, "IEP-Propedeutico": 6, "IRP-Oficio Verif. Excep. DEMRE": 5, "IEP-Ley 20.903": 4, "IEP-Ingreso Extranjero": 3, "IEP-Ingr. Tecnico Profesional": 2, "Repostulacion PACE": 2, "IEP-Ingreso Deportista": 1, "Ingreso Especial Discapacidad": 1, "IEP-Ingreso Profesional": 1}, "ingreso": {"$288K–$864K": 573, "Menor a $288K": 413, "Más de $1.4M": 224, "$864K–$1.4M": 224}, "financia": {"Padres": 653, "Gratuidad": 553, "Crédito": 88, "Otros": 68, "Beca": 65, "Me autofinancio": 16, "Sin información": 4}, "niv_mat": {"Aprobado": 1041, "Reprobado": 410}, "niv_len": {"Reprobado": 747, "Aprobado": 695}, "pace_total": 158, "pace_cupo": 34, "pace_irp": 120, "gi": {"n": 1331, "pgen": 57.0, "nem": 655.9, "mat": 581.8, "len": 566.0, "cie": 557.0, "ingreso": {"$288K–$864K": 492, "Menor a $288K": 344, "Más de $1.4M": 219, "$864K–$1.4M": 214}, "financia": {"Padres": 612, "Gratuidad": 448, "Crédito": 83, "Otros": 65, "Beca": 57, "Me autofinancio": 12, "Sin información": 3}, "niv_mat": {"Aprobado": 956, "Reprobado": 328}, "niv_len": {"Reprobado": 649, "Aprobado": 627}, "internet": {}}, "gpc": {"n": 34, "pgen": 88.2, "nem": 697.1, "mat": 433.8, "len": 446.5, "cie": 451.1, "ingreso": {"Menor a $288K": 13, "$288K–$864K": 13, "$864K–$1.4M": 2, "Más de $1.4M": 1}, "financia": {"Gratuidad": 15, "Padres": 9, "Beca": 4, "Otros": 2}, "niv_mat": {"Reprobado": 18, "Aprobado": 12}, "niv_len": {"Reprobado": 22, "Aprobado": 7}, "internet": {}}, "gpi": {"n": 120, "pgen": 89.2, "nem": 739.6, "mat": 534.0, "len": 534.4, "cie": 510.5, "ingreso": {"$288K–$864K": 60, "Menor a $288K": 48, "$864K–$1.4M": 6, "Más de $1.4M": 3}, "financia": {"Gratuidad": 79, "Padres": 30, "Beca": 4, "Crédito": 4, "Sin información": 1}, "niv_mat": {"Aprobado": 63, "Reprobado": 55}, "niv_len": {"Reprobado": 68, "Aprobado": 50}, "internet": {}}}, "2022": {"total": 1830, "pgen": 62.7, "nem": 683.2, "mat": 561.4, "len": 556.6, "cie": 550.3, "tipo_counts": {"IRP-Lista de seleccion": 1638, "IRP-Repostulacion": 37, "IEP-Ingreso Cupo PACE": 31, "IEP-Excepcion Lista espera Rep": 30, "IEP-Ingreso Traslado de Univ": 16, "IEP-Ingreso Cupo Especial BEA": 16, "IRP-Lista de espera": 15, "IEP-Propedeutico": 10, "IEP-Ingr. Tecnico Profesional": 10, "IEP-Habilitacion Pedagogia 50P": 4, "IEP-Inclusion": 4, "IEP-Habilitacion Pedagogia PAP": 4, "IEP-Ingreso Pueblos Originario": 3, "IEP-Ingreso Extranjero": 3, "IEP-Ingreso Profesional": 3, "IRP-Oficio de Verificacion": 2, "Repostulacion PACE": 1, "IEP-Ceduc": 1, "IEP-Ingreso Equidad de Genero": 1, "IEP-Definicion Vocacional": 1}, "ingreso": {"$288K–$864K": 738, "Menor a $288K": 392, "$864K–$1.4M": 288, "Más de $1.4M": 231}, "financia": {"Padres": 813, "Gratuidad": 584, "Otros": 82, "Crédito": 77, "Beca": 70, "Me autofinancio": 23}, "niv_mat": {"Aprobado": 1141, "Reprobado": 565}, "niv_len": {"Reprobado": 845, "Aprobado": 834}, "pace_total": 168, "pace_cupo": 32, "pace_irp": 129, "gi": {"n": 1563, "pgen": 59.4, "nem": 677.3, "mat": 568.2, "len": 561.7, "cie": 557.8, "ingreso": {"$288K–$864K": 624, "Menor a $288K": 304, "$864K–$1.4M": 270, "Más de $1.4M": 222}, "financia": {"Padres": 743, "Gratuidad": 460, "Crédito": 73, "Otros": 71, "Beca": 54, "Me autofinancio": 19}, "niv_mat": {"Aprobado": 1016, "Reprobado": 458}, "niv_len": {"Aprobado": 739, "Reprobado": 713}, "internet": {}}, "gpc": {"n": 32, "pgen": 87.5, "nem": 711.8, "mat": 430.1, "len": 445.2, "cie": 439.2, "ingreso": {"$288K–$864K": 16, "Menor a $288K": 14, "$864K–$1.4M": 1}, "financia": {"Gratuidad": 16, "Padres": 8, "Otros": 5, "Beca": 2}, "niv_mat": {"Reprobado": 21, "Aprobado": 10}, "niv_len": {"Reprobado": 25, "Aprobado": 5}, "internet": {}}, "gpi": {"n": 129, "pgen": 82.9, "nem": 757.7, "mat": 533.1, "len": 536.6, "cie": 510.8, "ingreso": {"$288K–$864K": 62, "Menor a $288K": 47, "$864K–$1.4M": 10, "Más de $1.4M": 4}, "financia": {"Gratuidad": 73, "Padres": 32, "Beca": 13, "Otros": 3, "Crédito": 2}, "niv_mat": {"Aprobado": 70, "Reprobado": 55}, "niv_len": {"Aprobado": 62, "Reprobado": 60}, "internet": {}}}, "2023": {"total": 2286, "pgen": 66.7, "nem": 785.5, "mat": 608.1, "len": 698.3, "cie": 539.6, "tipo_counts": {"IRP-Lista de seleccion": 2005, "IEP-Excepcion Lista espera Rep": 65, "IRP-Lista de espera": 41, "IEP-Ingreso Cupo PACE": 37, "IEP-Ingreso Traslado de Univ": 22, "IEP-Ingr. Tecnico Profesional": 17, "IEP-Propedeutico": 15, "IEP-Ingreso Cupo Especial BEA": 14, "IEP-Ingreso Equidad de Genero": 11, "IEP-Habilitacion Pedagogia 30%": 7, "IRP-Oficio de Verificacion": 6, "IEP-Ingreso Pueblos Originario": 6, "IEP-Habilitacion Pedagogia 50P": 5, "Ingreso Especial Discapacidad": 5, "IEP-Ingreso Deportista": 4, "Repostulacion PACE": 4, "IEP-Ingreso Profesional": 3, "IEP-Ceduc": 3, "IEP-Trayectoria Pastoral": 3, "IEP-Ingreso Extranjero": 3, "IEP-Inclusion": 2, "IRP-Repostulacion": 2, "IEP-Ley 20.903": 2, "IRP-Oficio Verif. Excep. DEMRE": 1, "IEP-Ingreso de Artista": 1, "IEP-Ingreso Puntaje Ranking": 1, "IEP-Definicion Vocacional": 1}, "ingreso": {"$288K–$864K": 841, "Menor a $288K": 465, "$864K–$1.4M": 344, "Más de $1.4M": 299}, "financia": {"Padres": 927, "Gratuidad": 769, "Otros": 86, "Crédito": 81, "Beca": 70, "Me autofinancio": 17, "0": 3}, "niv_mat": {"Reprobado": 1188, "Aprobado": 833}, "niv_len": {"Reprobado": 1144, "Aprobado": 849}, "pace_total": 214, "pace_cupo": 41, "pace_irp": 164, "gi": {"n": 1891, "pgen": 63.2, "nem": 781.7, "mat": 617.5, "len": 706.2, "cie": 545.4, "ingreso": {"$288K–$864K": 703, "Menor a $288K": 378, "$864K–$1.4M": 313, "Más de $1.4M": 281}, "financia": {"Padres": 842, "Gratuidad": 612, "Otros": 77, "Crédito": 73, "Beca": 58, "Me autofinancio": 14, "0": 1}, "niv_mat": {"Reprobado": 972, "Aprobado": 756}, "niv_len": {"Reprobado": 947, "Aprobado": 747}, "internet": {}}, "gpc": {"n": 41, "pgen": 90.2, "nem": 821.8, "mat": 505.6, "len": 573.5, "cie": 452.8, "ingreso": {"Menor a $288K": 15, "$288K–$864K": 11, "$864K–$1.4M": 2}, "financia": {"Gratuidad": 20, "Padres": 6, "Beca": 1, "Otros": 1}, "niv_mat": {"Reprobado": 24, "Aprobado": 8}, "niv_len": {"Reprobado": 26, "Aprobado": 7}, "internet": {}}, "gpi": {"n": 164, "pgen": 77.4, "nem": 874.6, "mat": 583.3, "len": 679.9, "cie": 518.7, "ingreso": {"$288K–$864K": 90, "Menor a $288K": 43, "$864K–$1.4M": 17, "Más de $1.4M": 3}, "financia": {"Gratuidad": 92, "Padres": 43, "Beca": 10, "Crédito": 5, "Otros": 2, "Me autofinancio": 1}, "niv_mat": {"Reprobado": 108, "Aprobado": 47}, "niv_len": {"Reprobado": 92, "Aprobado": 66}, "internet": {}}}, "2024": {"total": 2460, "pgen": 66.9, "nem": 787.6, "mat": 656.7, "len": 657.7, "cie": 526.6, "tipo_counts": {"IRP-Lista de seleccion": 2136, "IEP-Excepcion Lista espera Rep": 104, "IEP-Ingreso Cupo PACE": 46, "IRP-Lista de espera": 30, "IEP-Ingreso Traslado de Univ": 26, "IEP-Ingreso Cupo Especial BEA": 20, "IEP-Propedeutico": 17, "IEP-Mas Mujeres Cientificas": 14, "IEP-Habilitacion Pedagogia 50P": 10, "IEP-Ingr. Tecnico Profesional": 10, "IRP-Repostulacion": 9, "IEP-Ingreso Deportista": 6, "IEP-Ingreso Profesional": 5, "IEP-Habilitacion Pedagogia PAP": 5, "IRP-Oficio de Verificacion": 5, "IEP-Ceduc": 4, "IEP-Enlace Escolar": 3, "IEP-Ingreso Equidad de Genero": 3, "IEP-Ingreso Pueblos Originario": 2, "IEP-Definicion Vocacional": 2, "Repostulacion PACE": 1, "IEP-Habilitacion Pedagogia 30%": 1, "Ingreso Especial Discapacidad": 1}, "ingreso": {"$288K–$864K": 932, "Menor a $288K": 392, "$864K–$1.4M": 343, "Más de $1.4M": 309}, "financia": {"Padres": 889, "Gratuidad": 772, "Otros": 117, "Beca": 88, "Crédito": 83, "Me autofinancio": 27}, "niv_mat": {"Reprobado": 1190, "Aprobado": 1000}, "niv_len": {"Reprobado": 1156, "Aprobado": 1013}, "pace_total": 238, "pace_cupo": 47, "pace_irp": 174, "gi": {"n": 2006, "pgen": 62.8, "nem": 785.2, "mat": 668.5, "len": 665.7, "cie": 534.4, "ingreso": {"$288K–$864K": 756, "$864K–$1.4M": 314, "Menor a $288K": 297, "Más de $1.4M": 293}, "financia": {"Padres": 807, "Gratuidad": 578, "Otros": 104, "Crédito": 79, "Beca": 70, "Me autofinancio": 22}, "niv_mat": {"Reprobado": 951, "Aprobado": 884}, "niv_len": {"Reprobado": 947, "Aprobado": 860}, "internet": {"Regular / a veces": 887, "Excelente / Siempre": 666, "Mala o inestable / Pocas veces": 102, "Sin internet / Nunca": 5}}, "gpc": {"n": 47, "pgen": 85.1, "nem": 837.3, "mat": 535.2, "len": 553.1, "cie": 430.8, "ingreso": {"$288K–$864K": 16, "Menor a $288K": 13, "$864K–$1.4M": 3, "Más de $1.4M": 1}, "financia": {"Gratuidad": 21, "Padres": 9, "Otros": 2, "Beca": 1}, "niv_mat": {"Reprobado": 33, "Aprobado": 10}, "niv_len": {"Reprobado": 28, "Aprobado": 15}, "internet": {"Regular / a veces": 22, "Excelente / Siempre": 6, "Mala o inestable / Pocas veces": 4, "Sin internet / Nunca": 1}}, "gpi": {"n": 174, "pgen": 85.1, "nem": 884.4, "mat": 604.5, "len": 631.4, "cie": 499.5, "ingreso": {"$288K–$864K": 87, "Menor a $288K": 49, "$864K–$1.4M": 12, "Más de $1.4M": 4}, "financia": {"Gratuidad": 102, "Padres": 37, "Beca": 6, "Otros": 4, "Me autofinancio": 2, "Crédito": 1}, "niv_mat": {"Reprobado": 112, "Aprobado": 52}, "niv_len": {"Reprobado": 90, "Aprobado": 76}, "internet": {"Regular / a veces": 91, "Excelente / Siempre": 47, "Mala o inestable / Pocas veces": 12, "Sin internet / Nunca": 2}}}, "2025": {"total": 2295, "pgen": 66.1, "nem": 798.1, "mat": 690.2, "len": 646.4, "cie": 541.2, "tipo_counts": {"IRP-Lista de seleccion": 2148, "IEP-Ingreso Cupo PACE": 74, "IEP-Mas Mujeres Cientificas": 23, "IEP-Prog. Esp. Acceso PEA": 16, "IEP-Ingreso Cupo Especial BEA": 13, "IEP-Ingr. Tecnico Profesional": 6, "IRP-Oficio de Verificacion": 3, "IEP-Ingreso Deportista": 3, "IEP-Habilitacion Pedagogia PAP": 2, "IRP-Lista de espera": 2, "IEP-Ingreso Pueblos Originario": 1, "IRP-Repostulacion": 1, "Ingreso Especial Discapacidad": 1, "Repostulacion PACE": 1, "IEP-Ingreso Traslado de Univ": 1}, "ingreso": {"$288K–$864K": 852, "Menor a $288K": 353, "Más de $1.4M": 331, "$864K–$1.4M": 298}, "financia": {"Gratuidad": 806, "Padres": 792, "Otros": 86, "Crédito": 68, "Beca": 57, "Me autofinancio": 25}, "niv_mat": {"Reprobado": 1124, "Aprobado": 898}, "niv_len": {"Aprobado": 1058, "Reprobado": 921}, "pace_total": 340, "pace_cupo": 75, "pace_irp": 260, "gi": {"n": 1894, "pgen": 61.6, "nem": 790.2, "mat": 705.1, "len": 656.1, "cie": 554.6, "ingreso": {"$288K–$864K": 681, "Más de $1.4M": 321, "$864K–$1.4M": 268, "Menor a $288K": 264}, "financia": {"Padres": 725, "Gratuidad": 605, "Otros": 75, "Crédito": 62, "Beca": 45, "Me autofinancio": 22}, "niv_mat": {"Reprobado": 880, "Aprobado": 793}, "niv_len": {"Aprobado": 911, "Reprobado": 719}, "internet": {"Regular / a veces": 792, "Excelente / Siempre": 667, "Mala o inestable / Pocas veces": 73, "Sin internet / Nunca": 2}}, "gpc": {"n": 75, "pgen": 90.7, "nem": 822.5, "mat": 544.4, "len": 543.2, "cie": 435.2, "ingreso": {"$288K–$864K": 39, "Menor a $288K": 12, "$864K–$1.4M": 2, "Más de $1.4M": 1}, "financia": {"Gratuidad": 35, "Padres": 13, "Beca": 3, "Otros": 2, "Me autofinancio": 1}, "niv_mat": {"Reprobado": 52, "Aprobado": 15}, "niv_len": {"Reprobado": 41, "Aprobado": 25}, "internet": {"Regular / a veces": 33, "Excelente / Siempre": 12, "Mala o inestable / Pocas veces": 8, "Sin internet / Nunca": 1}}, "gpi": {"n": 260, "pgen": 86.5, "nem": 866.6, "mat": 643.8, "len": 618.3, "cie": 506.4, "ingreso": {"$288K–$864K": 104, "Menor a $288K": 70, "$864K–$1.4M": 23, "Más de $1.4M": 5}, "financia": {"Gratuidad": 139, "Padres": 42, "Otros": 8, "Beca": 6, "Crédito": 6, "Me autofinancio": 1}, "niv_mat": {"Reprobado": 161, "Aprobado": 73}, "niv_len": {"Reprobado": 129, "Aprobado": 105}, "internet": {"Regular / a veces": 127, "Excelente / Siempre": 54, "Mala o inestable / Pocas veces": 17, "Sin internet / Nunca": 4}}}, "2026": {"total": 2709, "pgen": 68.3, "nem": 797.1, "mat": 691.2, "len": 660.7, "cie": 532.8, "tipo_counts": {"IRP-Lista de seleccion": 2362, "IEP-Ingreso Cupo PACE": 127, "IEP-Mas Mujeres Cientificas": 39, "IEP-Prog. Esp. Acceso PEA": 28, "IEP-Ingreso Traslado de Univ": 25, "IEP-Ingreso Cupo Especial BEA": 16, "IEP-Ingreso Pueblos Originario": 16, "IRP-Lista de espera": 13, "IEP-Lista Espera Pace": 10, "Prosecucion de Estudios": 10, "IEP-Lista Espera Mujeres cient": 8, "IRP-Repostulacion": 8, "Repostulacion PACE": 8, "IEP-Ingr. Tecnico Profesional": 7, "IEP-Ingreso Equidad de Genero": 7, "IEP-Habilitacion Pedagogia PAP": 6, "IEP-Ceduc": 5, "IEP-Ingreso Deportista": 3, "Ingreso Especial Discapacidad": 3, "IEP-Excepcion Lista espera Rep": 2, "IEP-Lista Espera BEA": 2, "IEP-Trayectoria Pastoral": 2, "IEP-Propedeutico": 1, "IRP-Oficio de Verificacion": 1}, "ingreso": {"$288K–$864K": 956, "$864K–$1.4M": 398, "Más de $1.4M": 352, "Menor a $288K": 285}, "financia": {"Padres": 844, "Gratuidad": 833, "Otros": 111, "Beca": 82, "Crédito": 78, "Me autofinancio": 43}, "niv_mat": {"Reprobado": 1264, "Aprobado": 917}, "niv_len": {"Aprobado": 925, "Reprobado": 821}, "pace_total": 404, "pace_cupo": 135, "pace_irp": 250, "gi": {"n": 2134, "pgen": 64.8, "nem": 786.6, "mat": 709.0, "len": 674.3, "cie": 550.3, "ingreso": {"$288K–$864K": 728, "$864K–$1.4M": 339, "Más de $1.4M": 329, "Menor a $288K": 197}, "financia": {"Padres": 745, "Gratuidad": 582, "Otros": 92, "Crédito": 70, "Beca": 65, "Me autofinancio": 39}, "niv_mat": {"Reprobado": 963, "Aprobado": 769}, "niv_len": {"Aprobado": 744, "Reprobado": 629}, "internet": {"Regular / a veces": 831, "Excelente / Siempre": 694, "Mala o inestable / Pocas veces": 66, "Sin internet / Nunca": 2}}, "gpc": {"n": 135, "pgen": 86.7, "nem": 849.9, "mat": 560.6, "len": 567.1, "cie": 439.4, "ingreso": {"$288K–$864K": 55, "Menor a $288K": 23, "$864K–$1.4M": 7, "Más de $1.4M": 2}, "financia": {"Gratuidad": 63, "Padres": 16, "Otros": 5, "Beca": 3}, "niv_mat": {"Reprobado": 73, "Aprobado": 30}, "niv_len": {"Reprobado": 61, "Aprobado": 29}, "internet": {"Regular / a veces": 54, "Excelente / Siempre": 25, "Mala o inestable / Pocas veces": 8}}, "gpi": {"n": 250, "pgen": 82.4, "nem": 879.7, "mat": 656.9, "len": 635.4, "cie": 492.0, "ingreso": {"$288K–$864K": 114, "Menor a $288K": 49, "$864K–$1.4M": 24, "Más de $1.4M": 7}, "financia": {"Gratuidad": 133, "Padres": 43, "Beca": 9, "Otros": 5, "Crédito": 3, "Me autofinancio": 1}, "niv_mat": {"Reprobado": 155, "Aprobado": 63}, "niv_len": {"Aprobado": 89, "Reprobado": 86}, "internet": {"Regular / a veces": 129, "Excelente / Siempre": 44, "Mala o inestable / Pocas veces": 20, "Sin internet / Nunca": 1}}}};
+const YEARS = ['2021','2022','2023','2024','2025','2026'];
+const C1c='#1a3a6e', C2c='#4a9fd4', C3c='#e07848', C4c='#3b6d11', C5c='#7f77dd', C6c='#D4537E';
+const OPTS = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:8,boxWidth:12}}},
+  scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{font:{size:10}},grid:{color:'#f0f2f5'}}}
+};
+let charts = {};
+function dc(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+function mk(id,type,labels,datasets,extra={}){
+  dc(id);
+  charts[id] = new Chart(document.getElementById(id),{
+    type,data:{labels,datasets},
+    options:{...OPTS,...extra,
+      plugins:{...OPTS.plugins,...(extra.plugins||{})},
+      scales:{...OPTS.scales,...(extra.scales||{})}}
+  });
+}
+function downloadChart(id, filename){
+  const canvas = document.getElementById(id);
+  const exportCanvas = document.createElement('canvas');
+  exportCanvas.width = canvas.width; exportCanvas.height = canvas.height;
+  const ctx = exportCanvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,exportCanvas.width,exportCanvas.height);
+  ctx.drawImage(canvas,0,0);
+  const a = document.createElement('a');
+  a.href = exportCanvas.toDataURL('image/png');
+  a.download = filename + '.png';
+  a.click();
+}
+
+function setMode(mode, el){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('modo-historico').style.display = mode==='historico' ? 'block' : 'none';
+  document.getElementById('modo-comparar').style.display = mode==='comparar' ? 'block' : 'none';
+  if(mode==='historico') renderHistorico();
+  else renderComparar();
+}
+
+// ════════ VISTA HISTÓRICA — todos los años ════════
+function renderHistorico(){
+  // H1: Total seleccionados
+  mk('h1','line',YEARS,[
+    {label:'Total seleccionados', data:YEARS.map(y=>D[y].total), borderColor:C1c, backgroundColor:'#e6f0fb', fill:true, tension:.3, pointRadius:5}
+  ],{scales:{y:{beginAtZero:false}}});
+
+  // H2: IRP vs IEP
+  mk('h2','bar',YEARS,[
+    {label:'IRP', data:YEARS.map(y=>{
+      const irp = Object.entries(D[y].tipo_counts).filter(([k])=>k.startsWith('IRP')).reduce((a,[,v])=>a+v,0);
+      return irp;
+    }), backgroundColor:C1c, borderRadius:3},
+    {label:'IEP', data:YEARS.map(y=>{
+      const iep = Object.entries(D[y].tipo_counts).filter(([k])=>k.startsWith('IEP')).reduce((a,[,v])=>a+v,0);
+      return iep;
+    }), backgroundColor:C3c, borderRadius:3},
+  ],{scales:{y:{beginAtZero:true}}});
+
+  // H3: Puntajes PAES evolución
+  mk('h3','line',YEARS,[
+    {label:'NEM', data:YEARS.map(y=>D[y].nem), borderColor:C1c, fill:false, tension:.3, pointRadius:4},
+    {label:'MAT', data:YEARS.map(y=>D[y].mat), borderColor:C2c, fill:false, tension:.3, pointRadius:4},
+    {label:'LEN', data:YEARS.map(y=>D[y].len), borderColor:C3c, fill:false, tension:.3, pointRadius:4},
+    {label:'CIE', data:YEARS.map(y=>D[y].cie), borderColor:C5c, fill:false, tension:.3, pointRadius:4},
+  ],{scales:{y:{beginAtZero:false,min:300}}});
+
+  // H4: Primera generación evolución
+  mk('h4','line',YEARS,[
+    {label:'% Primera generación', data:YEARS.map(y=>D[y].pgen), borderColor:C4c, backgroundColor:'#eaf3de', fill:true, tension:.3, pointRadius:5}
+  ],{scales:{y:{min:55,max:75,ticks:{callback:v=>v+'%'}}}});
+
+  // H5: Nivelación evolución (% reprobación)
+  mk('h5','line',YEARS,[
+    {label:'% Reprueba MAT', data:YEARS.map(y=>{
+      const t=(D[y].niv_mat.Aprobado||0)+(D[y].niv_mat.Reprobado||0)||1;
+      return Math.round((D[y].niv_mat.Reprobado||0)/t*100);
+    }), borderColor:C3c, fill:false, tension:.3, pointRadius:4},
+    {label:'% Reprueba LEN', data:YEARS.map(y=>{
+      const t=(D[y].niv_len.Aprobado||0)+(D[y].niv_len.Reprobado||0)||1;
+      return Math.round((D[y].niv_len.Reprobado||0)/t*100);
+    }), borderColor:C6c, fill:false, tension:.3, pointRadius:4},
+  ],{scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}});
+
+  // H6: PACE ingreso (cupo vs IRP vs otro)
+  mk('h6','bar',YEARS,[
+    {label:'Usó cupo PACE (IEP)', data:YEARS.map(y=>D[y].pace_cupo), backgroundColor:C1c, borderRadius:0},
+    {label:'Entró por IRP', data:YEARS.map(y=>D[y].pace_irp), backgroundColor:C2c, borderRadius:0},
+    {label:'Otro tipo', data:YEARS.map(y=>D[y].pace_total-D[y].pace_cupo-D[y].pace_irp), backgroundColor:'#c0e4f3', borderRadius:0},
+  ],{scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}});
+
+  // H7: % PACE que entra por IRP
+  mk('h7','line',YEARS,[
+    {label:'% entró por IRP', data:YEARS.map(y=>Math.round(D[y].pace_irp/D[y].pace_total*100)), borderColor:C2c, backgroundColor:'#e6f0fb', fill:true, tension:.3, pointRadius:5},
+    {label:'% usó cupo', data:YEARS.map(y=>Math.round(D[y].pace_cupo/D[y].pace_total*100)), borderColor:C3c, fill:false, tension:.3, pointRadius:4},
+  ],{scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}});
+
+  // H8: Total PACE por año
+  mk('h8','bar',YEARS,[
+    {label:'Total con elegibilidad PACE', data:YEARS.map(y=>D[y].pace_total), backgroundColor:C5c, borderRadius:4}
+  ],{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}});
+}
+
+// ════════ VISTA COMPARAR — 2 años ════════
+function renderComparar(){
+  const yr = document.getElementById('sel-year').value;
+  const yrC = document.getElementById('sel-year-comp').value;
+  const dY = D[yr], dC = D[yrC];
+  const gi=dY.gi, gpc=dY.gpc, gpi=dY.gpi;
+
+  const tipoKeysRaw = Object.keys(dY.tipo_counts).slice(0,8);
+  const tipoKeys = tipoKeysRaw.map(k=>k.replace('IRP-','').replace('IEP-',''));
+  mk('c1','bar', tipoKeys,[
+    {label:yr, data:tipoKeysRaw.map(k=>dY.tipo_counts[k]||0), backgroundColor:C1c+'cc', borderRadius:3},
+    {label:yrC, data:tipoKeysRaw.map(k=>dC.tipo_counts[k]||0), backgroundColor:C2c+'cc', borderRadius:3},
+  ],{indexAxis:'y',plugins:{legend:{position:'bottom'}}});
+
+  mk('c2','bar',['NEM','MAT','LEN','CIE'],[
+    {label:yr, data:[dY.nem,dY.mat,dY.len,dY.cie], backgroundColor:C1c, borderRadius:3},
+    {label:yrC, data:[dC.nem,dC.mat,dC.len,dC.cie], backgroundColor:C2c, borderRadius:3},
+  ],{scales:{y:{beginAtZero:false,min:300}}});
+
+  mk('c3','bar',[yr,yrC],[
+    {label:'% Primera generación', data:[dY.pgen,dC.pgen], backgroundColor:[C1c,C2c], borderRadius:4},
+  ],{plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}});
+
+  const ingK=['Menor a $288K','$288K–$864K','$864K–$1.4M','Más de $1.4M'];
+  mk('c4','bar',ingK,[
+    {label:yr, data:ingK.map(k=>dY.ingreso[k]||0), backgroundColor:C1c+'cc', borderRadius:3},
+    {label:yrC, data:ingK.map(k=>dC.ingreso[k]||0), backgroundColor:C2c+'cc', borderRadius:3},
+  ]);
+
+  const finK=['Padres','Gratuidad','Beca','Crédito','Otros','Me autofinancio'];
+  mk('c5','bar',finK,[
+    {label:yr, data:finK.map(k=>dY.financia[k]||0), backgroundColor:C1c+'cc', borderRadius:3},
+    {label:yrC, data:finK.map(k=>dC.financia[k]||0), backgroundColor:C2c+'cc', borderRadius:3},
+  ],{indexAxis:'y'});
+
+  const matYt=(dY.niv_mat.Aprobado||0)+(dY.niv_mat.Reprobado||0)||1;
+  const matCt=(dC.niv_mat.Aprobado||0)+(dC.niv_mat.Reprobado||0)||1;
+  const lenYt=(dY.niv_len.Aprobado||0)+(dY.niv_len.Reprobado||0)||1;
+  const lenCt=(dC.niv_len.Aprobado||0)+(dC.niv_len.Reprobado||0)||1;
+  mk('c6','bar',['MAT '+yr,'MAT '+yrC,'LEN '+yr,'LEN '+yrC],[
+    {label:'Aprobado', data:[
+      Math.round((dY.niv_mat.Aprobado||0)/matYt*100), Math.round((dC.niv_mat.Aprobado||0)/matCt*100),
+      Math.round((dY.niv_len.Aprobado||0)/lenYt*100), Math.round((dC.niv_len.Aprobado||0)/lenCt*100),
+    ], backgroundColor:C4c, borderRadius:0},
+    {label:'Reprobado', data:[
+      Math.round((dY.niv_mat.Reprobado||0)/matYt*100), Math.round((dC.niv_mat.Reprobado||0)/matCt*100),
+      Math.round((dY.niv_len.Reprobado||0)/lenYt*100), Math.round((dC.niv_len.Reprobado||0)/lenCt*100),
+    ], backgroundColor:C3c, borderRadius:0},
+  ],{scales:{x:{stacked:true},y:{stacked:true,max:100,ticks:{callback:v=>v+'%'}}}});
+
+  mk('c8','bar',['NEM','MAT','LEN','CIE'],[
+    {label:'IRP sin PACE', data:[gi.nem,gi.mat,gi.len,gi.cie||0], backgroundColor:C1c, borderRadius:3},
+    {label:'PACE vía IRP', data:[gpi.nem,gpi.mat,gpi.len,gpi.cie||0], backgroundColor:C2c, borderRadius:3},
+    {label:'PACE con cupo', data:[gpc.nem,gpc.mat,gpc.len,gpc.cie||0], backgroundColor:C3c, borderRadius:3},
+  ],{scales:{y:{beginAtZero:false,min:300}}});
+
+  mk('c9','bar',['IRP sin PACE','PACE vía IRP','PACE con cupo'],[
+    {label:'% Primera generación', data:[gi.pgen,gpi.pgen,gpc.pgen], backgroundColor:[C1c,C2c,C3c], borderRadius:4},
+  ],{plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}});
+
+  mk('c10','bar',ingK,[
+    {label:'IRP sin PACE', data:ingK.map(k=>gi.ingreso[k]||0), backgroundColor:C1c+'cc', borderRadius:3},
+    {label:'PACE vía IRP', data:ingK.map(k=>gpi.ingreso[k]||0), backgroundColor:C2c+'cc', borderRadius:3},
+    {label:'PACE con cupo', data:ingK.map(k=>gpc.ingreso[k]||0), backgroundColor:C3c+'cc', borderRadius:3},
+  ]);
+
+  mk('c11','bar',finK,[
+    {label:'IRP sin PACE', data:finK.map(k=>gi.financia[k]||0), backgroundColor:C1c+'cc', borderRadius:3},
+    {label:'PACE con cupo', data:finK.map(k=>gpc.financia[k]||0), backgroundColor:C3c+'cc', borderRadius:3},
+  ],{indexAxis:'y'});
+
+  const grupos3 = ['IRP sin PACE','PACE vía IRP','PACE con cupo'];
+  const gs3 = [gi,gpi,gpc];
+  mk('c12','bar',grupos3,[
+    {label:'MAT Aprobado', data:gs3.map(g=>{const t=(g.niv_mat.Aprobado||0)+(g.niv_mat.Reprobado||0)||1; return Math.round((g.niv_mat.Aprobado||0)/t*100)}), backgroundColor:C4c, borderRadius:0},
+    {label:'MAT Reprobado', data:gs3.map(g=>{const t=(g.niv_mat.Aprobado||0)+(g.niv_mat.Reprobado||0)||1; return Math.round((g.niv_mat.Reprobado||0)/t*100)}), backgroundColor:C3c, borderRadius:0},
+    {label:'LEN Aprobado', data:gs3.map(g=>{const t=(g.niv_len.Aprobado||0)+(g.niv_len.Reprobado||0)||1; return Math.round((g.niv_len.Aprobado||0)/t*100)}), backgroundColor:C1c, borderRadius:0},
+    {label:'LEN Reprobado', data:gs3.map(g=>{const t=(g.niv_len.Aprobado||0)+(g.niv_len.Reprobado||0)||1; return Math.round((g.niv_len.Reprobado||0)/t*100)}), backgroundColor:C6c, borderRadius:0},
+  ],{scales:{y:{max:100,ticks:{callback:v=>v+'%'}}}});
+
+  const netK=['Excelente / Siempre','Regular / a veces','Mala o inestable / Pocas veces','Sin internet / Nunca'];
+  mk('c13','bar',grupos3,[
+    {label:'Excelente', data:gs3.map(g=>g.internet?.[netK[0]]||0), backgroundColor:C4c, borderRadius:3},
+    {label:'Regular', data:gs3.map(g=>g.internet?.[netK[1]]||0), backgroundColor:C2c, borderRadius:3},
+    {label:'Mala', data:gs3.map(g=>g.internet?.[netK[2]]||0), backgroundColor:C3c, borderRadius:3},
+    {label:'Sin internet', data:gs3.map(g=>g.internet?.[netK[3]]||0), backgroundColor:'#D85A30', borderRadius:3},
+  ]);
+}
+
+renderHistorico();
+</script>
+</body>
+</html>
